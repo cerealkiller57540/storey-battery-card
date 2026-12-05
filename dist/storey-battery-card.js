@@ -1,4 +1,4 @@
-/* ── storey-battery-card-gl v17.5.3 — joint inter-module électrique (crépitement + sparks) ── */
+/* ── storey-battery-card-gl v17.5.4 — joint inter-module électrique (crépitement + sparks) ── */
 (() => {
   // Device detection — iPad/mobile : coupe les anims (SMIL + CSS) pour soulager le GPU.
   const SBC_IS_IPAD =
@@ -1557,7 +1557,7 @@
                   ? "CHARGING"
                   : "DISCHARGING";
         panelsSVG += `<g${arrowEntityId ? ` class="dp" role="button" tabindex="0" aria-label="${_sbcEscape(lblArrow)}" data-entity="${_sbcEscape(arrowEntityId)}"` : ""}  transform="translate(0,${dy})" style="cursor:pointer;${!hasError && isIdle && !isSocFull ? "" : "filter:drop-shadow(0 0 6px " + (hasError ? ERR_RED : isSocFull ? (cyberpunk ? CP_ACCENT : accent) : dirCol) + "55);"}">
-          <text x="2" y="-2" font-size="5.5" letter-spacing="1.1" fill="${hasError ? ERR_RED : isSocFull ? (cyberpunk ? CP_ACCENT : accent) : dirCol || "rgba(255,255,255,.28)"}" style="font-family:-apple-system,sans-serif;font-weight:500;">${lblArrow}</text>
+          <text x="2" y="-2" font-size="5.5" letter-spacing="1.1" fill="${hasError ? ERR_RED : isSocFull ? (cyberpunk ? CP_ACCENT : accent) : dirCol || "rgba(255,255,255,.28)"}" style="font-family:-apple-system,sans-serif;font-weight:500;">${_sbcEscape(lblArrow)}</text>
           <rect x="0" y="0" width="${arrowBW}" height="${arrowBH}" rx="5" fill="#222"/>
           ${arrowC}
         </g>`;
@@ -3321,7 +3321,7 @@ const _setLang = (h) => {
 })();
 
 console.info(
-  "%c 🔋 storey-battery-card-gl v17.5.3-gl %c Neo Tokyo WebGL ",
+  "%c 🔋 storey-battery-card-gl v17.5.4-gl %c Neo Tokyo WebGL ",
   "background:#FFD700;color:#000;padding:2px 4px;border-radius:3px 0 0 3px;font-weight:bold;",
   "background:#040811;color:#FF6A00;padding:2px 4px;border-radius:0 3px 3px 0;"
 );
