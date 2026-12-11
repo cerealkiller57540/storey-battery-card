@@ -1,4 +1,4 @@
-/* ── storey-battery-card-gl v17.5.4 — joint inter-module électrique (crépitement + sparks) ── */
+/* ── storey-battery-card-gl v17.6.0 — joint inter-module électrique (crépitement + sparks) ── */
 (() => {
   // Device detection — iPad/mobile : coupe les anims (SMIL + CSS) pour soulager le GPU.
   const SBC_IS_IPAD =
@@ -716,63 +716,73 @@
     );
   }
 
-  /* ── GLITCH le chat — mascotte pixel-art posée DANS l'écran du dessus ────────
-   * viewBox 51×46, grille 7×5. Découpé en HEAD (visage, mobile) + PAWS (pattes,
-   * fixes) + LID (paupière pour le wink). Couleur via currentColor (re-teintable).
-   * Posé via la matrice TM (plan supérieur) → projeté iso à plat sur le capot,
-   * tourné de 180° (regarde vers l'avant). Animations CSS pures (rafales) : aucun
-   * timer JS → rien à nettoyer. Le clip au-dessus des pattes cache ce qui descend
-   * au nod ; le tout est re-clippé à l'écran par l'appelant. */
-  const GC_VB = 51,
-    GC_VBH = 46;
-  const GC_HEAD =
-    "M10.268 10.207h5.455v5.455h-5.455ZM32.086 10.207h5.455v5.455h-5.455ZM10.268 15.662h5.455v5.455h-5.455ZM15.722 15.662h5.455v5.455h-5.455ZM26.631 15.662h5.455v5.455h-5.455ZM32.086 15.662h5.455v5.455h-5.455ZM10.268 21.116h5.455v5.455h-5.455ZM15.722 21.116h5.455v5.455h-5.455ZM21.177 21.116h5.455v5.455h-5.455ZM26.631 21.116h5.455v5.455h-5.455ZM32.086 21.116h5.455v5.455h-5.455ZM10.268 26.571h5.455v5.455h-5.455ZM21.177 26.571h5.455v5.455h-5.455ZM32.086 26.571h5.455v5.455h-5.455Z";
-  const GC_PAWS =
-    "M4.813 32.025h5.455v5.455h-5.455ZM10.268 32.025h5.455v5.455h-5.455ZM15.722 32.025h5.455v5.455h-5.455ZM26.631 32.025h5.455v5.455h-5.455ZM32.086 32.025h5.455v5.455h-5.455ZM37.540 32.025h5.455v5.455h-5.455Z";
-  const GC_LID = "M26.631 26.571h5.455v5.455h-5.455Z";
+  /* ── Heva et Hulk — mascottes pixel-art posées DANS l'écran du dessus ─────────
+   * Têtes générées depuis le banc de réglage (ne pas éditer à la main) : head = visage
+   * (mobile, sous le clip), fix = pattes, notch = doigts, around = découpe de la tête autour
+   * des pattes, lids = yeux et nez (découpés au masque), lid = paupière du clin d'œil,
+   * ears = oreilles, une variante par position d'animation. Posé via la matrice TM (plan
+   * supérieur) → projeté iso à plat sur le capot, tourné de 180° (regarde vers l'avant).
+   * Animations CSS pures : aucun timer JS → rien à nettoyer. */
+  const SBC_MASCOTS = {"heva":{"vbW":135,"vbH":152.5,"cell":5,"clipY":135,"head":"M30 40h75v5h-75ZM10 45h115v5h-115ZM10 50h115v5h-115ZM10 55h115v5h-115ZM10 60h115v5h-115ZM10 65h115v5h-115ZM10 70h115v5h-115ZM15 75h105v5h-105ZM15 80h105v5h-105ZM10 85h115v5h-115ZM10 90h25v5h-25ZM50 90h35v5h-35ZM100 90h25v5h-25ZM5 95h35v5h-35ZM55 95h25v5h-25ZM95 95h35v5h-35ZM5 100h125v5h-125ZM0 105h135v5h-135ZM5 110h125v5h-125ZM0 115h130v5h-130ZM0 120h60v5h-60ZM75 120h60v5h-60ZM5 125h60v5h-60ZM70 125h60v5h-60ZM5 130h60v5h-60ZM70 130h60v5h-60Z","fix":"M0 125h25v5h-25ZM110 125h25v5h-25ZM-5 130h35v5h-35ZM105 130h35v5h-35ZM-5 135h35v5h-35ZM105 135h35v5h-35ZM0 140h25v5h-25ZM110 140h25v5h-25Z","notch":"M5 135h5v5h-5ZM20 135h5v5h-5ZM115 135h5v5h-5ZM130 135h5v5h-5ZM5 140h5v5h-5ZM20 140h5v5h-5ZM115 140h5v5h-5ZM130 140h5v5h-5Z","around":"M-5 120h35v5h-35ZM105 120h35v5h-35ZM-10 125h45v5h-45ZM100 125h45v5h-45ZM-10 130h45v5h-45ZM100 130h45v5h-45ZM-10 135h45v5h-45ZM100 135h45v5h-45ZM-10 140h45v5h-45ZM100 140h45v5h-45ZM-5 145h35v5h-35ZM105 145h35v5h-35Z","lid":"M85 90h15v5h-15ZM80 95h15v5h-15Z","lids":"M35 90h15v5h-15ZM85 90h15v5h-15ZM40 95h15v5h-15ZM80 95h15v5h-15ZM60 120h5v5h-5ZM65 120h5v5h-5ZM65 125h5v5h-5ZM65 130h5v5h-5ZM70 120h5v5h-5Z","ears":{"L":{"base":{"fill":"M-5 10h5v5h-5ZM0 15h5v5h-5ZM0 20h10v5h-10ZM0 25h20v5h-20ZM5 30h25v5h-25ZM5 35h40v5h-40ZM5 40h50v5h-50ZM10 45h55v5h-55Z","hole":"M15 30h5v5h-5ZM15 35h15v5h-15ZM15 40h30v5h-30Z"},"tw":{"fill":"M-20 15h5v5h-5ZM-15 20h5v5h-5ZM-10 25h15v5h-15ZM-5 30h25v5h-25ZM0 35h35v5h-35ZM5 40h45v5h-45ZM10 45h55v5h-55Z","hole":"M10 35h10v5h-10ZM15 40h20v5h-20Z"},"flat":{"fill":"M-10 35h15v5h-15ZM-5 40h40v5h-40ZM5 45h55v5h-55Z","hole":""},"swl":{"fill":"M-15 10h5v5h-5ZM-15 15h5v5h-5ZM-10 20h10v5h-10ZM-5 25h20v5h-20ZM0 30h25v5h-25ZM0 35h40v5h-40ZM5 40h45v5h-45ZM10 45h55v5h-55Z","hole":"M10 30h5v5h-5ZM10 35h15v5h-15ZM15 40h25v5h-25Z"},"swr":{"fill":"M10 10h5v5h-5ZM10 15h5v5h-5ZM10 20h10v5h-10ZM10 25h20v5h-20ZM10 30h30v5h-30ZM10 35h35v5h-35ZM10 40h45v5h-45ZM10 45h55v5h-55Z","hole":"M20 30h10v5h-10ZM20 35h20v5h-20ZM20 40h25v5h-25Z"},"tf":{"fill":"M-10 10h5v5h-5ZM-5 15h5v5h-5ZM0 20h10v5h-10ZM0 25h20v5h-20ZM5 30h25v5h-25ZM5 35h40v5h-40ZM5 40h50v5h-50ZM10 45h55v5h-55Z","hole":"M15 30h5v5h-5ZM15 35h15v5h-15ZM15 40h30v5h-30Z"}},"R":{"base":{"fill":"M135 10h5v5h-5ZM130 15h5v5h-5ZM125 20h10v5h-10ZM115 25h20v5h-20ZM105 30h25v5h-25ZM90 35h40v5h-40ZM80 40h50v5h-50ZM70 45h55v5h-55Z","hole":"M115 30h5v5h-5ZM105 35h15v5h-15ZM90 40h30v5h-30Z"},"tw":{"fill":"M150 15h5v5h-5ZM145 20h5v5h-5ZM130 25h15v5h-15ZM115 30h25v5h-25ZM100 35h35v5h-35ZM85 40h45v5h-45ZM70 45h55v5h-55Z","hole":"M115 35h10v5h-10ZM100 40h20v5h-20Z"},"flat":{"fill":"M130 35h15v5h-15ZM100 40h40v5h-40ZM75 45h55v5h-55Z","hole":""},"swl":{"fill":"M120 10h5v5h-5ZM120 15h5v5h-5ZM115 20h10v5h-10ZM105 25h20v5h-20ZM95 30h30v5h-30ZM90 35h35v5h-35ZM80 40h45v5h-45ZM70 45h55v5h-55Z","hole":"M105 30h10v5h-10ZM95 35h20v5h-20ZM90 40h25v5h-25Z"},"swr":{"fill":"M145 10h5v5h-5ZM145 15h5v5h-5ZM135 20h10v5h-10ZM120 25h20v5h-20ZM110 30h25v5h-25ZM95 35h40v5h-40ZM85 40h45v5h-45ZM70 45h55v5h-55Z","hole":"M120 30h5v5h-5ZM110 35h15v5h-15ZM95 40h25v5h-25Z"},"tf":{"fill":"M140 10h5v5h-5ZM135 15h5v5h-5ZM125 20h10v5h-10ZM115 25h20v5h-20ZM105 30h25v5h-25ZM90 35h40v5h-40ZM80 40h50v5h-50ZM70 45h55v5h-55Z","hole":"M115 30h5v5h-5ZM105 35h15v5h-15ZM90 40h30v5h-30Z"}}}},"hulk":{"vbW":135,"vbH":152.5,"cell":5,"clipY":135,"head":"M35 45h65v5h-65ZM15 50h105v5h-105ZM15 55h105v5h-105ZM15 60h105v5h-105ZM15 65h105v5h-105ZM15 70h105v5h-105ZM15 75h105v5h-105ZM15 80h105v5h-105ZM10 85h115v5h-115ZM5 90h35v5h-35ZM55 90h25v5h-25ZM95 90h35v5h-35ZM5 95h35v5h-35ZM55 95h25v5h-25ZM95 95h35v5h-35ZM5 100h125v5h-125ZM0 105h135v5h-135ZM0 110h135v5h-135ZM0 115h135v5h-135ZM0 120h60v5h-60ZM75 120h60v5h-60ZM0 125h65v5h-65ZM70 125h65v5h-65ZM5 130h125v5h-125Z","fix":"M0 125h25v5h-25ZM110 125h25v5h-25ZM-5 130h35v5h-35ZM105 130h35v5h-35ZM-5 135h35v5h-35ZM105 135h35v5h-35ZM0 140h25v5h-25ZM110 140h25v5h-25Z","notch":"M5 135h5v5h-5ZM20 135h5v5h-5ZM115 135h5v5h-5ZM130 135h5v5h-5ZM5 140h5v5h-5ZM20 140h5v5h-5ZM115 140h5v5h-5ZM130 140h5v5h-5Z","around":"M-5 120h35v5h-35ZM105 120h35v5h-35ZM-10 125h45v5h-45ZM100 125h45v5h-45ZM-10 130h45v5h-45ZM100 130h45v5h-45ZM-10 135h45v5h-45ZM100 135h45v5h-45ZM-10 140h45v5h-45ZM100 140h45v5h-45ZM-5 145h35v5h-35ZM105 145h35v5h-35Z","lid":"M80 90h15v5h-15ZM80 95h15v5h-15Z","lids":"M40 90h15v5h-15ZM80 90h15v5h-15ZM40 95h15v5h-15ZM80 95h15v5h-15ZM60 120h5v5h-5ZM65 120h5v5h-5ZM65 125h5v5h-5ZM70 120h5v5h-5Z","ears":{"L":{"base":{"fill":"M0 15h5v5h-5ZM5 20h5v5h-5ZM5 25h10v5h-10ZM5 30h20v5h-20ZM10 35h25v5h-25ZM10 40h40v5h-40ZM10 45h50v5h-50ZM15 50h55v5h-55Z","hole":"M20 35h5v5h-5ZM20 40h15v5h-15ZM20 45h30v5h-30Z"},"tw":{"fill":"M-15 20h5v5h-5ZM-10 25h5v5h-5ZM-5 30h15v5h-15ZM0 35h25v5h-25ZM5 40h35v5h-35ZM10 45h45v5h-45ZM15 50h55v5h-55Z","hole":"M15 40h10v5h-10ZM20 45h20v5h-20Z"},"flat":{"fill":"M-5 40h15v5h-15ZM0 45h40v5h-40ZM10 50h55v5h-55Z","hole":""},"swl":{"fill":"M-10 15h5v5h-5ZM-10 20h5v5h-5ZM-5 25h10v5h-10ZM0 30h20v5h-20ZM5 35h25v5h-25ZM5 40h40v5h-40ZM10 45h45v5h-45ZM15 50h55v5h-55Z","hole":"M15 35h5v5h-5ZM15 40h15v5h-15ZM20 45h25v5h-25Z"},"swr":{"fill":"M15 15h5v5h-5ZM15 20h5v5h-5ZM15 25h10v5h-10ZM15 30h20v5h-20ZM15 35h30v5h-30ZM15 40h35v5h-35ZM15 45h45v5h-45ZM15 50h55v5h-55Z","hole":"M25 35h10v5h-10ZM25 40h20v5h-20ZM25 45h25v5h-25Z"},"tf":{"fill":"M-5 15h5v5h-5ZM0 20h5v5h-5ZM5 25h10v5h-10ZM5 30h20v5h-20ZM10 35h25v5h-25ZM10 40h40v5h-40ZM10 45h50v5h-50ZM15 50h55v5h-55Z","hole":"M20 35h5v5h-5ZM20 40h15v5h-15ZM20 45h30v5h-30Z"}},"R":{"base":{"fill":"M130 15h5v5h-5ZM125 20h5v5h-5ZM120 25h10v5h-10ZM110 30h20v5h-20ZM100 35h25v5h-25ZM85 40h40v5h-40ZM75 45h50v5h-50ZM65 50h55v5h-55Z","hole":"M110 35h5v5h-5ZM100 40h15v5h-15ZM85 45h30v5h-30Z"},"tw":{"fill":"M145 20h5v5h-5ZM140 25h5v5h-5ZM125 30h15v5h-15ZM110 35h25v5h-25ZM95 40h35v5h-35ZM80 45h45v5h-45ZM65 50h55v5h-55Z","hole":"M110 40h10v5h-10ZM95 45h20v5h-20Z"},"flat":{"fill":"M125 40h15v5h-15ZM95 45h40v5h-40ZM70 50h55v5h-55Z","hole":""},"swl":{"fill":"M115 15h5v5h-5ZM115 20h5v5h-5ZM110 25h10v5h-10ZM100 30h20v5h-20ZM90 35h30v5h-30ZM85 40h35v5h-35ZM75 45h45v5h-45ZM65 50h55v5h-55Z","hole":"M100 35h10v5h-10ZM90 40h20v5h-20ZM85 45h25v5h-25Z"},"swr":{"fill":"M140 15h5v5h-5ZM140 20h5v5h-5ZM130 25h10v5h-10ZM115 30h20v5h-20ZM105 35h25v5h-25ZM90 40h40v5h-40ZM80 45h45v5h-45ZM65 50h55v5h-55Z","hole":"M115 35h5v5h-5ZM105 40h15v5h-15ZM90 45h25v5h-25Z"},"tf":{"fill":"M135 15h5v5h-5ZM130 20h5v5h-5ZM120 25h10v5h-10ZM110 30h20v5h-20ZM100 35h25v5h-25ZM85 40h40v5h-40ZM75 45h50v5h-50ZM65 50h55v5h-55Z","hole":"M110 35h5v5h-5ZM100 40h15v5h-15ZM85 45h30v5h-30Z"}}}}};
+  const SBC_EARV = ["base", "tw", "flat", "swl", "swr", "tf"];
+  const SBC_FIT = 0.82, SBC_NOD = 7.0, SBC_GLOW = 2.6;
 
-  /* Markup interne de GLITCH (sans transform de placement). col = couleur plasma. */
-  function _glitchArt(col) {
+  /* Le halo est un filtre DANS chaque morceau, puis des masques découpent les yeux, le nez,
+   * le creux des oreilles, les doigts et le tour des pattes à travers la forme ET son halo :
+   * de vrais trous (un filtre posé sur le chat entier les reboucherait). Ids fixes : un seul
+   * chat par shadow root. */
+  function _catArt(m, col) {
+    const p = SBC_MASCOTS[m];
+    const X = -p.vbW, Y = -p.vbH, W3 = 3 * p.vbW, H3 = 3 * p.vbH, F = 'filter="url(#sbcCatGlow)"';
+    const mk = (id, d) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="${X}" y="${Y}" width="${W3}" height="${H3}">` +
+      `<rect x="${X}" y="${Y}" width="${W3}" height="${H3}" fill="#fff"/><path d="${d}" fill="#000"/></mask>`;
+    let defs = mk("sbcCatM", p.lids) + mk("sbcCatA", p.around) + mk("sbcCatN", p.notch), ears = "";
+    ["L", "R"].forEach((sd) => SBC_EARV.forEach((v) => {
+      const e = p.ears[sd][v];
+      defs += mk(`sbcCatE${sd}${v}`, e.hole);
+      ears += `<g class="sbc-e${sd}${v}" mask="url(#sbcCatE${sd}${v})"><g ${F}><path fill="currentColor" d="${e.fill}"/></g></g>`;
+    }));
     return (
-      `<g class="sbc-cat" style="color:${col}" filter="url(#sbcCatGlow)" shape-rendering="crispEdges">` +
-      `<clipPath id="sbcCatClip"><rect x="-2" y="-2" width="55" height="34.405"/></clipPath>` +
-      `<path fill="currentColor" d="${GC_PAWS}"/>` +
-      `<g clip-path="url(#sbcCatClip)"><g class="sbc-cat-head">` +
-      `<path fill="currentColor" d="${GC_HEAD}"/>` +
-      `<path class="sbc-cat-gr" fill="#ff2d6b" d="${GC_HEAD}"/>` +
-      `<path class="sbc-cat-gc" fill="#00e5ff" d="${GC_HEAD}"/>` +
-      `<path class="sbc-cat-lid" fill="currentColor" d="${GC_LID}"/>` +
-      `</g></g>` +
-      `</g>`
+      `<g class="sbc-cat" style="color:${col};--sbc-nod:${SBC_NOD * p.cell}px" shape-rendering="crispEdges">` +
+      `<defs><clipPath id="sbcCatClip"><rect x="${-p.vbW * .4}" y="${-p.vbH * .5}" width="${p.vbW * 1.8}" height="${p.clipY + p.vbH * .5}"/></clipPath>${defs}</defs>` +
+      `<g mask="url(#sbcCatN)"><g ${F}><path fill="currentColor" d="${p.fix}"/></g></g>` +
+      `<g mask="url(#sbcCatA)"><g clip-path="url(#sbcCatClip)"><g class="sbc-cat-head">` +
+      `<g mask="url(#sbcCatM)"><g ${F}><path fill="currentColor" d="${p.head}"/>` +
+      `<path class="sbc-cat-gr" fill="#ff2d6b" d="${p.head}"/><path class="sbc-cat-gc" fill="#00e5ff" d="${p.head}"/></g></g>` +
+      ears +
+      `<g ${F}><path class="sbc-cat-lid" fill="currentColor" d="${p.lid}"/></g>` +
+      `</g></g></g></g>`
     );
   }
 
   /* ── SCREEN ART SLOT ────────────────────────────────────────────────────────
-   * Pose GLITCH centré DANS l'écran du dessus (carré arrondi sqX/sqY/sqS), à plat
+   * Pose le chat centré DANS l'écran du dessus (carré arrondi sqX/sqY/sqS), à plat
    * dans le plan supérieur : appelé À L'INTÉRIEUR du groupe `<g transform="TM">`,
-   * donc déjà projeté iso. Centre + scale (fit) + rotation 180° autour du centre
-   * du chat. Le résultat est clippé à l'écran par l'appelant (scrClip).
+   * donc déjà projeté iso. Centre + scale (fit, sur le plus grand côté) + rotation
+   * autour du centre du chat. Le résultat est clippé à l'écran par l'appelant (scrClip).
    * @param {number} sqX,sqY,sqS  géométrie de l'écran (unités modèle)
    * @param {string} col          couleur plasma de la mascotte
-   * @param {number} fit          fraction de l'écran occupée (défaut 0.82)
+   * @param {string} m            "heva" | "hulk"
+   * @param {number} fit          fraction de l'écran occupée
    * @param {number} rot          rotation en degrés (défaut 180) */
-  function _screenArtSlot(sqX, sqY, sqS, col, fit = 0.82, rot = 180) {
+  function _screenArtSlot(sqX, sqY, sqS, col, m, fit = SBC_FIT, rot = 180) {
+    const p = SBC_MASCOTS[m];
     const cx = sqX + sqS / 2,
       cy = sqY + sqS / 2;
-    const sc = (sqS * fit) / GC_VB;
-    const tx = cx - (sc * GC_VB) / 2,
-      ty = cy - (sc * GC_VBH) / 2;
-    const spin = `rotate(${rot}, ${(GC_VB / 2).toFixed(3)}, ${(GC_VBH / 2).toFixed(3)})`;
+    const sc = (sqS * fit) / Math.max(p.vbW, p.vbH);
+    const tx = cx - (sc * p.vbW) / 2,
+      ty = cy - (sc * p.vbH) / 2;
+    const spin = `rotate(${rot}, ${(p.vbW / 2).toFixed(3)}, ${(p.vbH / 2).toFixed(3)})`;
     return (
       `<g transform="translate(${tx.toFixed(2)},${ty.toFixed(2)}) scale(${sc.toFixed(4)})">` +
-      `<g transform="${spin}">${_glitchArt(col)}</g></g>`
+      `<g transform="${spin}">${_catArt(m, col)}</g></g>`
     );
   }
 
   /* v12 — pile complète mémoïsée : socle + modules + corps + capot + face sup
    * + détails. Tout est dérivé de la silhouette SIL_M / SIL_B. */
-  function _stackContent(m, withHandle, withGrille, catCol) {
-    const k = `st${m}_${withHandle ? 1 : 0}_${withGrille ? 1 : 0}_${catCol || 0}`;
+  function _stackContent(m, withHandle, withGrille, catCol, catM) {
+    const k = `st${m}_${withHandle ? 1 : 0}_${withGrille ? 1 : 0}_${catCol || 0}_${catM || 0}`;
     if (_batCache.has(k)) return _batCache.get(k);
 
     const bodyBot = CAPH + UNITH + m * MODH;
@@ -807,20 +817,20 @@
       sqX = 35,
       sqY = (P_D - sqS) / 2; // carré arrondi (écran du dessus)
     if (catCol) {
-      /* écran ALLUMÉ + GLITCH le chat clippé dedans (mascotte). Filtre glow plasma
+      /* écran ALLUMÉ + le chat (Heva ou Hulk) clippé dedans. Filtre glow plasma
        * + clip écran définis ici (mémoïsé avec le reste du capot). */
       s +=
         `<defs>` +
         `<filter id="sbcCatGlow" x="-60%" y="-60%" width="220%" height="220%">` +
-        `<feDropShadow dx="0" dy="0" stdDeviation="0.9" flood-color="currentColor" flood-opacity="0.95"/>` +
-        `<feDropShadow dx="0" dy="0" stdDeviation="2.4" flood-color="currentColor" flood-opacity="0.55"/>` +
+        `<feDropShadow dx="0" dy="0" stdDeviation="${0.9 * SBC_GLOW}" flood-color="currentColor" flood-opacity="0.95"/>` +
+        `<feDropShadow dx="0" dy="0" stdDeviation="${2.4 * SBC_GLOW}" flood-color="currentColor" flood-opacity="0.55"/>` +
         `</filter></defs>`;
       s +=
         `<g transform="${TM}">` +
         `<rect x="${sqX - 1.5}" y="${_fx(sqY - 1.5)}" width="${sqS + 3}" height="${sqS + 3}" rx="30" fill="#9a9aa1"/>` +
         `<rect x="${sqX}" y="${_fx(sqY)}" width="${sqS}" height="${sqS}" rx="28" fill="#0a1016" stroke="#2b3340" stroke-width="${(0.6 * tps).toFixed(2)}"/>` +
         `<clipPath id="sbcScrClip"><rect x="${sqX}" y="${_fx(sqY)}" width="${sqS}" height="${sqS}" rx="28"/></clipPath>` +
-        `<g clip-path="url(#sbcScrClip)">${_screenArtSlot(sqX, sqY, sqS, catCol)}</g>` +
+        `<g clip-path="url(#sbcScrClip)">${_screenArtSlot(sqX, sqY, sqS, catCol, catM)}</g>` +
         `<rect x="${sqX + 3}" y="${_fx(sqY + 3)}" width="${sqS - 6}" height="${sqS - 6}" rx="25" fill="none" stroke="#1c2530" stroke-width="${(0.3 * tps).toFixed(2)}"/>` +
         `</g>`;
     } else {
@@ -1131,6 +1141,7 @@
     }
 
     setConfig(c) {
+      if (!this._config || this._config.mascot !== c.mascot) this._sbcCatM = null; // re-tirage si l'option change
       this._config = c;
       this._prevKey = null;
       this._dom = null;
@@ -1223,6 +1234,7 @@
         showGrille: this._config.show_grille !== false,
         glitchCat: this._config.glitch_cat !== false,
         glitchColor: this._config.glitch_color || "",
+        mascot: this._config.mascot || "",
         elec: {
           crackle: this._config.elec_crackle ?? "",
           sparkRate: this._config.elec_spark_rate ?? "",
@@ -1366,10 +1378,15 @@
       const showGrille = this._config.show_grille !== false;
 
       const ent0 = this._ent(this._config.module_0_entity);
-      // GLITCH le chat sur l'écran du dessus (mascotte). Activé par défaut ; couleur
-      // = glitch_color sinon l'accent. Passé à _stackContent → entre dans le cache.
+      // Le chat sur l'écran du dessus (mascotte : Heva ou Hulk, tiré une fois par card si
+      // mascot = random). Activé par défaut ; clés glitch_cat / glitch_color gardées pour les
+      // configs existantes ; couleur = glitch_color sinon l'accent. Entre dans le cache.
       const catCol = this._config.glitch_cat === false ? null : _sbcSafeColor(this._config.glitch_color, accent);
-      const batParts = [_stackContent(modules, showHandle, showGrille, catCol)];
+      if (!this._sbcCatM) {
+        const want = String(this._config.mascot || "random").toLowerCase();
+        this._sbcCatM = SBC_MASCOTS[want] ? want : (Math.random() < 0.5 ? "heva" : "hulk");
+      }
+      const batParts = [_stackContent(modules, showHandle, showGrille, catCol, this._sbcCatM)];
       if (ent0) {
         batParts.push(
           _faceDots(
@@ -1653,7 +1670,7 @@
         .led-seg:nth-child(3) { animation-delay:-1.1s }
         .led-seg:nth-child(4) { animation-delay:-1.65s }
 
-        /* ── GLITCH le chat : rafales (animations CSS pures, aucun timer JS) ──
+        /* ── Le chat : rafales (animations CSS pures, aucun timer JS) ──
          * Chaque effet a un cycle long où il n'agit que sur une courte fenêtre
          * (le reste = neutre). Cycles/délais premiers entre eux → impression
          * aléatoire de mascotte vivante. Le head bouge ; ghosts/lid clignotent. */
@@ -1664,8 +1681,8 @@
         }
         @keyframes sbc-nod {
           0%,84%,100%{transform:translateY(0)}
-          88%{transform:translateY(10.9px)} 92%{transform:translateY(0)}
-          94%{transform:translateY(7px)} 96%{transform:translateY(0)}
+          88%{transform:translateY(var(--sbc-nod))} 92%{transform:translateY(0)}
+          94%{transform:translateY(calc(var(--sbc-nod) * .64))} 96%{transform:translateY(0)}
         }
         @keyframes sbc-shake {
           0%,40%,100%{transform:translateX(0) rotate(0)}
@@ -1695,8 +1712,32 @@
         @keyframes sbc-wink {
           0%,30%,100%{transform:scaleY(0)} 32%,35%{transform:scaleY(1)} 37%{transform:scaleY(0)}
         }
+        @keyframes sbc-eLbase { 0%{opacity:1} 8%{opacity:0} 11%{opacity:1} 12%{opacity:0} 15%{opacity:1} 20%{opacity:0} 20.5%{opacity:1} 21%{opacity:0} 21.5%{opacity:1} 30%{opacity:0} 30.8%{opacity:1} 31.6%{opacity:0} 32.4%{opacity:1} 33.2%{opacity:0} 34%{opacity:1} 43%{opacity:0} 52%{opacity:1} 100%{opacity:1} }
+        .sbc-eLbase { animation: sbc-eLbase 23s steps(1) infinite; }
+        @keyframes sbc-eLtw { 0%{opacity:0} 20%{opacity:1} 20.5%{opacity:0} 21%{opacity:1} 21.5%{opacity:0} 100%{opacity:0} }
+        .sbc-eLtw { opacity:0; animation: sbc-eLtw 23s steps(1) infinite; }
+        @keyframes sbc-eLflat { 0%{opacity:0} 43%{opacity:1} 52%{opacity:0} 100%{opacity:0} }
+        .sbc-eLflat { opacity:0; animation: sbc-eLflat 23s steps(1) infinite; }
+        @keyframes sbc-eLswl { 0%{opacity:0} 8%{opacity:1} 11%{opacity:0} 100%{opacity:0} }
+        .sbc-eLswl { opacity:0; animation: sbc-eLswl 23s steps(1) infinite; }
+        @keyframes sbc-eLswr { 0%{opacity:0} 12%{opacity:1} 15%{opacity:0} 100%{opacity:0} }
+        .sbc-eLswr { opacity:0; animation: sbc-eLswr 23s steps(1) infinite; }
+        @keyframes sbc-eLtf { 0%{opacity:0} 30%{opacity:1} 30.8%{opacity:0} 31.6%{opacity:1} 32.4%{opacity:0} 33.2%{opacity:1} 34%{opacity:0} 100%{opacity:0} }
+        .sbc-eLtf { opacity:0; animation: sbc-eLtf 23s steps(1) infinite; }
+        @keyframes sbc-eRbase { 0%{opacity:1} 8%{opacity:0} 11%{opacity:1} 12%{opacity:0} 15%{opacity:1} 30%{opacity:0} 30.8%{opacity:1} 31.6%{opacity:0} 32.4%{opacity:1} 33.2%{opacity:0} 34%{opacity:1} 43%{opacity:0} 52%{opacity:1} 70%{opacity:0} 70.5%{opacity:1} 71%{opacity:0} 71.5%{opacity:1} 100%{opacity:1} }
+        .sbc-eRbase { animation: sbc-eRbase 23s steps(1) infinite; }
+        @keyframes sbc-eRtw { 0%{opacity:0} 70%{opacity:1} 70.5%{opacity:0} 71%{opacity:1} 71.5%{opacity:0} 100%{opacity:0} }
+        .sbc-eRtw { opacity:0; animation: sbc-eRtw 23s steps(1) infinite; }
+        @keyframes sbc-eRflat { 0%{opacity:0} 43%{opacity:1} 52%{opacity:0} 100%{opacity:0} }
+        .sbc-eRflat { opacity:0; animation: sbc-eRflat 23s steps(1) infinite; }
+        @keyframes sbc-eRswl { 0%{opacity:0} 8%{opacity:1} 11%{opacity:0} 100%{opacity:0} }
+        .sbc-eRswl { opacity:0; animation: sbc-eRswl 23s steps(1) infinite; }
+        @keyframes sbc-eRswr { 0%{opacity:0} 12%{opacity:1} 15%{opacity:0} 100%{opacity:0} }
+        .sbc-eRswr { opacity:0; animation: sbc-eRswr 23s steps(1) infinite; }
+        @keyframes sbc-eRtf { 0%{opacity:0} 30%{opacity:1} 30.8%{opacity:0} 31.6%{opacity:1} 32.4%{opacity:0} 33.2%{opacity:1} 34%{opacity:0} 100%{opacity:0} }
+        .sbc-eRtf { opacity:0; animation: sbc-eRtf 23s steps(1) infinite; }
         @media (prefers-reduced-motion: reduce) {
-          .sbc-cat, .sbc-cat-head, .sbc-cat-gr, .sbc-cat-gc, .sbc-cat-lid { animation:none }
+          .sbc-cat, .sbc-cat-head, .sbc-cat-gr, .sbc-cat-gc, .sbc-cat-lid, .sbc-cat [class^="sbc-e"] { animation:none }
         }
 
         .glow-grp   { will-change:transform; transform:translateZ(0) }
@@ -3321,7 +3362,7 @@ const _setLang = (h) => {
 })();
 
 console.info(
-  "%c 🔋 storey-battery-card-gl v17.5.4-gl %c Neo Tokyo WebGL ",
+  "%c 🔋 storey-battery-card-gl v17.6.0-gl %c Neo Tokyo WebGL ",
   "background:#FFD700;color:#000;padding:2px 4px;border-radius:3px 0 0 3px;font-weight:bold;",
   "background:#040811;color:#FF6A00;padding:2px 4px;border-radius:0 3px 3px 0;"
 );

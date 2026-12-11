@@ -11,7 +11,7 @@
 
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=cerealkiller57540&repository=storey-battery-card&category=plugin)
 
-<img src="https://raw.githubusercontent.com/cerealkiller57540/storey-battery-card/main/images/charge.gif" alt="Storey Battery Card while charging: electric arcs run along the module joints" width="448">
+<img src="https://raw.githubusercontent.com/cerealkiller57540/storey-battery-card/main/images/charge.gif" alt="Storey Battery Card while charging: electric arcs run along the module joints, Heva the cat on the top screen" width="448">
 
 </div>
 
@@ -19,7 +19,7 @@ The stack is drawn from the real footprint of a Sunology STOREY battery, from 1 
 
 It works with **any** home battery that exposes a state-of-charge sensor and a power sensor. The look is Storey's; the data can come from anywhere.
 
-<img src="https://raw.githubusercontent.com/cerealkiller57540/storey-battery-card/main/images/discharge.webp" alt="Storey Battery Card while discharging" width="400">
+<img src="https://raw.githubusercontent.com/cerealkiller57540/storey-battery-card/main/images/discharge.webp" alt="Storey Battery Card while discharging, Hulk the cat on the top screen" width="400">
 
 ## ✨ Features
 
@@ -93,7 +93,8 @@ header:
 | `glow_enabled` | bool | `false` | Glow along the module joints |
 | `neon_glow` | bool | `false` | Neon glow on the panels |
 | `elec_color_charge` / `elec_color_discharge` | colour | auto | Arc colour per direction |
-| `glitch_cat` / `glitch_color` | bool / colour | `true` / accent | A small glitching cat hides in the card |
+| `glitch_cat` / `glitch_color` | bool / colour | `true` / accent | Shows a small pixel-art cat on the top screen, and sets its colour |
+| `mascot` | `random` / `heva` / `hulk` | `random` | Which cat: Heva or Hulk, the author's own cats. `random` picks one per card |
 | `panel_anim` | string | `fade` | Dot-matrix transition: `off`, `fade`, `flip` |
 | `panel_ms` / `panel_stagger` | number | `500` / `30` | Transition length and per-column delay (ms) |
 | `header` | object | — | `title`, `icon`, `color`, `font`, `title_size`, `icon_size`, `glow`, `glow_color`, `glow_size`, `gradient`, `gradient_from`, `gradient_to`, `letter_spacing`, `font_weight` |
