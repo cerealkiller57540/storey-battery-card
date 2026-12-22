@@ -17,7 +17,7 @@
   function _sbcSafeColor(v, fb) {
     const s = String(v ?? '').trim();
     // CSS.supports accepte toute valeur contenant var() : url()/image() et parenthèses se contrôlent à part.
-    if (!s || /[;{}[\]"'<>\\]|\/\*|url\(|src\(|image/i.test(s) || !CSS.supports('color', s)) return fb || '';
+    if (!s || /[;{}[\]"'<>\\]|\/\*|url\(|src\(|image(?:-set)?\(/i.test(s) || !CSS.supports('color', s)) return fb || '';
     let depth = 0;
     for (const ch of s) {
       if (ch === '(') depth++;
