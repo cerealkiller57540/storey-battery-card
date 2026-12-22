@@ -1,4 +1,4 @@
-/* ── storey-battery-card-gl v17.6.0 — joint inter-module électrique (crépitement + sparks) ── */
+/* ── storey-battery-card-gl v17.6.1 — joint inter-module électrique (crépitement + sparks) ── */
 (() => {
   // Device detection — iPad/mobile : coupe les anims (SMIL + CSS) pour soulager le GPU.
   const SBC_IS_IPAD =
@@ -16,7 +16,14 @@
     })[ch]);
   function _sbcSafeColor(v, fb) {
     const s = String(v ?? '').trim();
-    return s && !/[;{}"'<>\\]/.test(s) ? s : (fb || '');
+    // CSS.supports accepte toute valeur contenant var() : url()/image() et parenthèses se contrôlent à part.
+    if (!s || /[;{}[\]"'<>\\]|\/\*|url\(|src\(|image/i.test(s) || !CSS.supports('color', s)) return fb || '';
+    let depth = 0;
+    for (const ch of s) {
+      if (ch === '(') depth++;
+      else if (ch === ')' && --depth < 0) return fb || '';
+    }
+    return depth === 0 ? s : (fb || '');
   }
   // Retire les animations SVG SMIL (le CSS animation:none ne les coupe pas).
   const _sbcStripSmil = (svg) =>
@@ -731,12 +738,19 @@
    * le creux des oreilles, les doigts et le tour des pattes à travers la forme ET son halo :
    * de vrais trous (un filtre posé sur le chat entier les reboucherait). Ids fixes : un seul
    * chat par shadow root. */
+  // Trait des yeux fermés : rangée basse de la paupière, une demi-case de haut (découpée au masque).
+  const slitOf = (d) => {
+    const r = [...String(d).matchAll(/M(-?[\d.]+) (-?[\d.]+)h([\d.]+)v([\d.]+)/g)].map((m) => m.slice(1).map(Number));
+    if (!r.length) return "";
+    const yb = Math.max(...r.map((q) => q[1]));
+    return r.filter((q) => q[1] === yb).map(([x, y, w, h]) => `M${x} ${y + h * .3}h${w}v${h * .5}h-${w}Z`).join("");
+  };
   function _catArt(m, col) {
     const p = SBC_MASCOTS[m];
     const X = -p.vbW, Y = -p.vbH, W3 = 3 * p.vbW, H3 = 3 * p.vbH, F = 'filter="url(#sbcCatGlow)"';
     const mk = (id, d) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="${X}" y="${Y}" width="${W3}" height="${H3}">` +
       `<rect x="${X}" y="${Y}" width="${W3}" height="${H3}" fill="#fff"/><path d="${d}" fill="#000"/></mask>`;
-    let defs = mk("sbcCatM", p.lids) + mk("sbcCatA", p.around) + mk("sbcCatN", p.notch), ears = "";
+    let defs = mk("sbcCatM", p.lids) + mk("sbcCatS", slitOf(p.lid)) + mk("sbcCatA", p.around) + mk("sbcCatN", p.notch), ears = "";
     ["L", "R"].forEach((sd) => SBC_EARV.forEach((v) => {
       const e = p.ears[sd][v];
       defs += mk(`sbcCatE${sd}${v}`, e.hole);
@@ -750,7 +764,7 @@
       `<g mask="url(#sbcCatM)"><g ${F}><path fill="currentColor" d="${p.head}"/>` +
       `<path class="sbc-cat-gr" fill="#ff2d6b" d="${p.head}"/><path class="sbc-cat-gc" fill="#00e5ff" d="${p.head}"/></g></g>` +
       ears +
-      `<g ${F}><path class="sbc-cat-lid" fill="currentColor" d="${p.lid}"/></g>` +
+      `<g mask="url(#sbcCatS)"><g ${F}><path class="sbc-cat-lid" fill="currentColor" d="${p.lid}"/></g></g>` +
       `</g></g></g></g>`
     );
   }
@@ -1303,7 +1317,7 @@
 
     _buildBrandIcon(accent) {
       const size = parseFloat(this._config.header?.icon_size) || 16;
-      const icon = this._config.header?.icon || "";
+      const icon = String(this._config.header?.icon || "");
       // Wrapper pour injection imperative de ha-icon si mdi
       if (icon.startsWith("mdi:")) {
         return `<span class="brand-icon-wrap" style="display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:${size}px;height:${size}px;"></span>
@@ -1384,7 +1398,7 @@
       const catCol = this._config.glitch_cat === false ? null : _sbcSafeColor(this._config.glitch_color, accent);
       if (!this._sbcCatM) {
         const want = String(this._config.mascot || "random").toLowerCase();
-        this._sbcCatM = SBC_MASCOTS[want] ? want : (Math.random() < 0.5 ? "heva" : "hulk");
+        this._sbcCatM = Object.hasOwn(SBC_MASCOTS, want) ? want : (Math.random() < 0.5 ? "heva" : "hulk");
       }
       const batParts = [_stackContent(modules, showHandle, showGrille, catCol, this._sbcCatM)];
       if (ent0) {
@@ -1891,7 +1905,7 @@
       }
       // Injection imperative ha-icon pour MDI
       if (d.iconWrap) {
-        const icon = this._config.header?.icon || "";
+        const icon = String(this._config.header?.icon || "");
         const size = (parseFloat(this._config.header?.icon_size) || 16) + "px";
         if (icon.startsWith("mdi:") && d.iconWrap.style.display !== "none") {
           if (!d.iconWrap._haIcon) {
@@ -2962,7 +2976,8 @@ const _setLang = (h) => {
     _resolveColor(css) {
       try {
         const probe = document.createElement("span");
-        probe.style.cssText = `color:${css};position:absolute;left:-9999px;top:-9999px`;
+        probe.style.cssText = "position:absolute;left:-9999px;top:-9999px";
+        probe.style.color = css;
         this.appendChild(probe);
         const rgb = getComputedStyle(probe).color;
         probe.remove();
@@ -3362,7 +3377,7 @@ const _setLang = (h) => {
 })();
 
 console.info(
-  "%c 🔋 storey-battery-card-gl v17.6.0-gl %c Neo Tokyo WebGL ",
+  "%c 🔋 storey-battery-card-gl v17.6.1-gl %c Neo Tokyo WebGL ",
   "background:#FFD700;color:#000;padding:2px 4px;border-radius:3px 0 0 3px;font-weight:bold;",
   "background:#040811;color:#FF6A00;padding:2px 4px;border-radius:0 3px 3px 0;"
 );
