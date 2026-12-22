@@ -1,4 +1,4 @@
-/* ── storey-battery-card-gl v17.6.1 — joint inter-module électrique (crépitement + sparks) ── */
+/* ── storey-battery-card-gl v17.6.2 — joint inter-module électrique (crépitement + sparks) ── */
 (() => {
   // Device detection — iPad/mobile : coupe les anims (SMIL + CSS) pour soulager le GPU.
   const SBC_IS_IPAD =
@@ -2683,6 +2683,9 @@ void main(){
 /* ── i18n FR/EN : la clé est la chaîne française (le français s'affiche tel quel) ── */
 let _lang = 'en';
 const _EN = {
+ "Afficher l'en-tête": "Show header",
+ "Seuils et alertes": "Thresholds & alerts",
+ "Apparence": "Appearance",
  "Typographie": "Typography",
  "Seuils": "Thresholds",
  "Glow & dégradé": "Glow & gradient",
@@ -3255,42 +3258,55 @@ const _setLang = (h) => {
       }
 
       this._group("En-tête", false, () => {
-        this._toggle("header.enabled", "Afficher en-tête", true);
+        this._toggle("header.enabled", "Afficher l'en-tête", true);
         this._text("header.title", "Titre", "STOREY");
         this._icon("header.icon", "Icône (mdi)");
         this._number("header.title_size", "Taille titre (px)", { min: 8, max: 48, step: 1, ph: "24" });
-        this._number("header.icon_size", "Taille icône (px)", { min: 10, max: 48, step: 1, ph: "22" });
         this._color("header.color", "Couleur titre", "rgba(var(--rgb-primary-text-color),0.55)", "défaut : texte du thème");
-        this._color("header.icon_color", "Couleur de l'icône", this._read("header.color") || "rgba(var(--rgb-primary-text-color),0.85)", "défaut : couleur du titre");
-        this._group("Typographie", false, () => {
-          this._select("header.font", "Police", SBC_FONTS, "— thème HA —");
+        this._select("header.font", "Police", SBC_FONTS, "— thème HA —");
+        this._toggle("header.uppercase", "Majuscules", true);
+        this._group("Effets avancés du titre", false, () => {
           this._text("header.font_weight", "Épaisseur", "600");
           this._text("header.letter_spacing", "Espacement", "0.02em");
-          this._toggle("header.uppercase", "Majuscules", true);
           this._toggle("header.italic", "Italique", false);
-        });
-        this._group("Glow & dégradé", false, () => {
+          this._text("header.title_shadow", "Text-shadow", "0 0 8px rgba(0,212,255,0.7)");
+          this._toggle("header.gradient", "Titre en dégradé");
+          this._color("header.gradient_from", "Dégradé — départ", "var(--primary-color)");
+          this._color("header.gradient_to", "Dégradé — arrivée", "var(--accent-color)");
           this._toggle("header.glow", "Glow du titre");
           this._text("header.glow_size", "Taille du glow", "14");
           this._color("header.glow_color", "Couleur du glow", "var(--primary-color)");
           this._toggle("header.flicker", "Scintillement du titre");
-          this._toggle("header.gradient", "Titre en dégradé");
-          this._color("header.gradient_from", "Dégradé — départ", "var(--primary-color)");
-          this._color("header.gradient_to", "Dégradé — arrivée", "var(--accent-color)");
-          this._text("header.title_shadow", "Text-shadow", "0 0 8px rgba(0,212,255,0.7)");
+          this._color("header.icon_color", "Couleur de l'icône", this._read("header.color") || "rgba(var(--rgb-primary-text-color),0.85)", "défaut : couleur du titre");
+          this._number("header.icon_size", "Taille icône (px)", { min: 10, max: 48, step: 1, ph: "22" });
           this._hint("Mêmes réglages que la neon-entities-card. Text-shadow ci-dessus, si renseigné, remplace le glow.");
         });
       });
 
-      this._group("Seuils", false, () => {
+      this._group("Panneaux dot-matrix", false, () => {
+        this._select("panel_anim", "Transition des points", [
+          { value: "fade", label: "Fondu" },
+          { value: "flip", label: "Flip-dot" },
+          { value: "off", label: "Aucune" },
+        ]);
+        this._range("panel_ms", "Durée de la transition (ms)", { min: 80, max: 1200, step: 10 });
+        this._range("panel_stagger", "Décalage entre colonnes", { min: 0, max: 120, step: 1 });
+      });
+
+      this._group("Seuils et alertes", false, () => {
         this._number("power_threshold", "Seuil puissance (W) — stabilise la flèche", { min: 0, max: 500, step: 10, ph: "50" });
         this._number("soc_full_threshold", "Seuil SOC plein (%) — anim fill+glitch", { min: 80, max: 100, step: 1, ph: "97" });
       });
 
-      this._group("Effets", false, () => {
-        this._toggle("glow_enabled", "Glow inter-modules", false);
+      this._group("Apparence", false, () => {
+        this._color("color_accent", "Accent", DEF_ACCENT);
+        this._color("color_bg", "Fond", DEF_BG);
         this._toggle("card_mod_bg", "Hériter du fond card-mod", false);
         this._toggle("cyberpunk_mode", "Mode Neo Tokyo", false);
+      });
+
+      this._group("Effets", false, () => {
+        this._toggle("glow_enabled", "Glow inter-modules", false);
         this._toggle("neon_glow", "Neon Glow", false);
         this._select("renderer", "Renderer électrique", [
           { value: "auto", label: "Auto — WebGL puis SVG" },
@@ -3322,20 +3338,6 @@ const _setLang = (h) => {
           this._range("elec_flow_index", "Flux indexé sur les W (0 = fixe)", { min: 0, max: 1, step: 0.05 });
           this._range("elec_flow_wref", "Flux : W de plein régime", { min: 200, max: 4000, step: 50 });
         });
-        this._group("Panneaux dot-matrix", false, () => {
-          this._select("panel_anim", "Transition des points", [
-            { value: "fade", label: "Fondu" },
-            { value: "flip", label: "Flip-dot" },
-            { value: "off", label: "Aucune" },
-          ]);
-          this._range("panel_ms", "Durée de la transition (ms)", { min: 80, max: 1200, step: 10 });
-          this._range("panel_stagger", "Décalage entre colonnes", { min: 0, max: 120, step: 1 });
-        });
-      });
-
-      this._group("Couleurs", false, () => {
-        this._color("color_accent", "Accent", DEF_ACCENT);
-        this._color("color_bg", "Fond", DEF_BG);
       });
     }
   }
@@ -3377,7 +3379,7 @@ const _setLang = (h) => {
 })();
 
 console.info(
-  "%c 🔋 storey-battery-card-gl v17.6.1-gl %c Neo Tokyo WebGL ",
+  "%c 🔋 storey-battery-card-gl v17.6.2-gl %c Neo Tokyo WebGL ",
   "background:#FFD700;color:#000;padding:2px 4px;border-radius:3px 0 0 3px;font-weight:bold;",
   "background:#040811;color:#FF6A00;padding:2px 4px;border-radius:0 3px 3px 0;"
 );
