@@ -1,4 +1,4 @@
-/* ── storey-battery-card-gl v17.6.2 — joint inter-module électrique (crépitement + sparks) ── */
+/* ── storey-battery-card-gl v17.6.3 — joint inter-module électrique (crépitement + sparks) ── */
 (() => {
   // Device detection — iPad/mobile : coupe les anims (SMIL + CSS) pour soulager le GPU.
   const SBC_IS_IPAD =
@@ -2683,6 +2683,8 @@ void main(){
 /* ── i18n FR/EN : la clé est la chaîne française (le français s'affiche tel quel) ── */
 let _lang = 'en';
 const _EN = {
+ "défaut : texte du thème": "default: theme text",
+ "défaut : couleur du titre": "default: title colour",
  "Afficher l'en-tête": "Show header",
  "Seuils et alertes": "Thresholds & alerts",
  "Apparence": "Appearance",
@@ -3379,7 +3381,7 @@ const _setLang = (h) => {
 })();
 
 console.info(
-  "%c 🔋 storey-battery-card-gl v17.6.2-gl %c Neo Tokyo WebGL ",
+  "%c 🔋 storey-battery-card-gl v17.6.3-gl %c Neo Tokyo WebGL ",
   "background:#FFD700;color:#000;padding:2px 4px;border-radius:3px 0 0 3px;font-weight:bold;",
   "background:#040811;color:#FF6A00;padding:2px 4px;border-radius:0 3px 3px 0;"
 );
