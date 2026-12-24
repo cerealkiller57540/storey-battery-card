@@ -1,4 +1,4 @@
-/* ── storey-battery-card-gl v17.6.3 — joint inter-module électrique (crépitement + sparks) ── */
+/* ── storey-battery-card-gl v17.6.4 — joint inter-module électrique (crépitement + sparks) ── */
 (() => {
   // Device detection — iPad/mobile : coupe les anims (SMIL + CSS) pour soulager le GPU.
   const SBC_IS_IPAD =
@@ -1812,6 +1812,13 @@
       else this.style.removeProperty("--sbc-title-style");
       const sbcGlowColor = hdr.glow_color || "var(--primary-color, #6200EA)";
       const sbcGlowSize = parseFloat(hdr.glow_size) || 14;
+      // Champ vide = glow du titre ; une valeur propre à l'icône l'emporte, même titre sans glow ; 0 = aucun.
+      const iconGlow = (h, on, size, color, k = 'icon_glow_') => {
+        const own = parseFloat(h[k + 'size']), s = own >= 0 ? own : size, own_c = h[k + 'color'], c = own_c || color;
+        if (own === 0) return 'none';
+        if (!(on || own > 0 || own_c)) return '';
+        return [[.2, '#fff'], [.4, c], [.8, c], [1, c]].map(([f, v]) => `drop-shadow(0 0 ${f === 1 ? s : Math.round(s * f)}px ${v})`).join(' ');
+      };
       if (!hdr.title_shadow && hdr.glow) {
         const sz = sbcGlowSize;
         this.style.setProperty(
@@ -1834,13 +1841,10 @@
       else this.style.removeProperty("--sbc-title-flicker");
       if (hdr.icon_color) this.style.setProperty("--sbc-icon-color", hdr.icon_color);
       else this.style.removeProperty("--sbc-icon-color");
-      if (hdr.glow) {
-        const sz = sbcGlowSize;
-        this.style.setProperty(
-          "--sbc-icon-glow",
-          `drop-shadow(0 0 ${Math.round(sz * 0.2)}px #fff) drop-shadow(0 0 ${Math.round(sz * 0.4)}px ${sbcGlowColor}) drop-shadow(0 0 ${Math.round(sz * 0.8)}px ${sbcGlowColor}) drop-shadow(0 0 ${sz}px ${sbcGlowColor})`
-        );
-      } else this.style.removeProperty("--sbc-icon-glow");
+      const icoG = iconGlow({ ...hdr, icon_glow_color: _sbcSafeColor(hdr.icon_glow_color, '') }, hdr.glow, sbcGlowSize, sbcGlowColor);
+      this._icoG = icoG;
+      if (icoG) this.style.setProperty("--sbc-icon-glow", icoG);
+      else this.style.removeProperty("--sbc-icon-glow");
       this.style.setProperty("--sbc-accent", accent);
       this.style.setProperty("--sbc-bg", bg);
       this.style.setProperty(
@@ -1882,12 +1886,8 @@
       // (coeur blanc 0.2 + 3 halos 0.4/0.8/1.0×size) si header.glow, sinon dérivé de
       // title_shadow (compat ancienne config), sinon un halo simple par défaut.
       let iconFilter;
-      if (this._config.header?.glow) {
-        const glowSize = parseFloat(this._config.header?.glow_size) || 12;
-        // Meme defaut que le glow du titre (sbcGlowColor plus haut) : var(--primary-color)
-        const glowColor = this._config.header?.glow_color || "var(--primary-color, #6200EA)";
-        iconFilter = `drop-shadow(0 0 ${Math.round(glowSize * 0.2)}px #fff) drop-shadow(0 0 ${Math.round(glowSize * 0.4)}px ${glowColor}) drop-shadow(0 0 ${Math.round(glowSize * 0.8)}px ${glowColor}) drop-shadow(0 0 ${glowSize}px ${glowColor})`;
-      } else {
+      if (this._icoG) iconFilter = this._icoG;
+      else {
         const ts = this._config.header?.title_shadow || "";
         if (ts) {
           // Extraire "X Y blur color" depuis le premier shadow (avant la 1ère virgule hors parens)
@@ -2704,6 +2704,9 @@ const _EN = {
  "Couleur charge": "Charge colour",
  "Couleur de l'icône": "Icon colour",
  "Couleur du glow": "Glow colour",
+ "Taille du glow de l'icône": "Icon glow size",
+ "Couleur du glow de l'icône": "Icon glow colour",
+ "défaut : comme le titre": "default: same as the title",
  "Couleur décharge": "Discharge colour",
  "Couleur glow": "Glow colour",
  "Couleur icône": "Icon colour",
@@ -3195,6 +3198,7 @@ const _setLang = (h) => {
       .row label { flex:0 0 160px;font-size:12px;color:var(--ned-label); }
       .row label .mdi-link { color:var(--ned-accent);font-size:9px;text-transform:none;letter-spacing:0; }
       .field-wrap { flex:1;min-width:0;display:flex; }
+      input[type=number]::-webkit-inner-spin-button { opacity:1; }
       input[type=text],input[type=number],select { flex:1;width:100%;padding:4px 8px;border:1px solid var(--ned-line);border-radius:4px;background:var(--card-background-color);color:var(--primary-text-color);font-size:12px;outline:none;box-sizing:border-box; }
       select { cursor:pointer; }
       input:focus,select:focus { box-shadow:0 0 0 1px var(--primary-color); }
@@ -3281,6 +3285,8 @@ const _setLang = (h) => {
           this._toggle("header.flicker", "Scintillement du titre");
           this._color("header.icon_color", "Couleur de l'icône", this._read("header.color") || "rgba(var(--rgb-primary-text-color),0.85)", "défaut : couleur du titre");
           this._number("header.icon_size", "Taille icône (px)", { min: 10, max: 48, step: 1, ph: "22" });
+          this._text('header.icon_glow_size', "Taille du glow de l'icône", '');
+          this._color('header.icon_glow_color', "Couleur du glow de l'icône", this._read('header.glow_color') || 'var(--primary-color, #00E8FF)', 'défaut : comme le titre');
           this._hint("Mêmes réglages que la neon-entities-card. Text-shadow ci-dessus, si renseigné, remplace le glow.");
         });
       });
@@ -3369,6 +3375,67 @@ const _setLang = (h) => {
   }
 
   customElements.define("storey-battery-card-gl", StoreyBatteryCard);
+  // Champs numériques à flèches : clé → { base, pas, min, max, px }.
+  // base = valeur réelle quand le champ est vide (nombre, ou fonction de n(clé) pour un défaut qui dépend d'un autre champ).
+  // px = CSS posé tel quel par la card : un nombre nu reçoit l'unité.
+  // Une valeur en em, rem ou clamp() garde un champ texte : un type=number l'afficherait vide.
+  ((Editor, table) => {
+    const P = Editor.prototype, NB = /^\s*(-?(?:\d+\.?\d*|\.\d+))\s*(?:px)?\s*$/;
+    const nb = v => { const m = NB.exec(v ?? ''); return m ? +m[1] : null; };
+    const cle = el => (el.dataset.section ? el.dataset.section + '.' : '') + (el.dataset.key || el.dataset.k || '');
+    const def = k => table[k] || table[k.replace(/\.\d+\./, '.*.')];
+    const champs = ed => [...(ed.shadowRoot || ed).querySelectorAll('input')].filter(el => /^(text|number)$/.test(el.type) && def(cle(el)));
+    const libre = el => el.getRootNode().activeElement !== el;
+    const base = (ed, k) => {
+      const b = def(k)?.base;
+      return typeof b === 'function' ? b(q => nb(champs(ed).find(el => cle(el) === q)?.value) ?? base(ed, q), ed) : b;
+    };
+    const montre = ed => champs(ed).filter(libre).forEach(el => {
+      const k = cle(el), d = def(k), v = String(el.value).trim(), n = nb(v);
+      el.type = v && n === null ? 'text' : 'number';
+      if (d.pas != null) el.step = d.pas;
+      if (d.min != null) el.min = d.min;
+      if (d.max != null) el.max = d.max;
+      el.value = n ?? v;
+      if (d.base != null) el.placeholder = base(ed, k);
+    });
+    // champ vide : les flèches partent du défaut affiché, pas de zéro
+    const amorce = (ed, el) => {
+      if (el?.type !== 'number' || el.value !== '' || el.validity.badInput) return;
+      const b = base(ed, cle(el)) ?? nb(el.placeholder);
+      if (b != null) { el.value = b; el._amorce = true; }
+    };
+    const branche = ed => {
+      if (ed._fleches) return;
+      ed._fleches = true;
+      const r = ed.shadowRoot || ed;
+      r.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.offsetX > e.target.offsetWidth - 28) amorce(ed, e.target); }, true);
+      r.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') amorce(ed, e.target); }, true);
+      r.addEventListener('input', e => { e.target._amorce = false; }, true);
+      const annule = e => { if (e.target._amorce) { e.target.value = ''; e.target._amorce = false; } };
+      r.addEventListener('pointerup', annule, true);
+      r.addEventListener('focusout', e => { annule(e); setTimeout(() => montre(ed)); });
+    };
+    for (const m of ['_render', '_renderEditor', '_build', '_syncValues', '_sync', '_buildEditor', '_syncEditor']) {
+      const f = P[m];
+      if (f) P[m] = function (...a) {
+        champs(this).filter(libre).forEach(el => { el.type = 'text'; });
+        const r = f.apply(this, a);
+        branche(this); montre(this);
+        return r;
+      };
+    }
+    if (Object.values(table).some(d => d.px)) {
+      const f = P._set;
+      P._set = function (k, v, ...a) { return f.call(this, k, def(k)?.px && v !== '' && nb(v) !== null ? nb(v) + 'px' : v, ...a); };
+    }
+  })(StoreyBatteryCardEditor, {
+    'header.title_size': { base: 24, pas: 1, min: 8 },
+    'header.font_weight': { base: 600, pas: 100, min: 100, max: 900 },
+    'header.letter_spacing': { base: 0.5, pas: 0.1, min: -20, px: 1 },
+    'header.glow_size': { base: 14, pas: 1, min: 1 },
+    'header.icon_glow_size': { base: n => n('header.glow_size'), pas: 1, min: 0 },
+  });
   customElements.define("storey-battery-card-gl-editor", StoreyBatteryCardEditor);
 
   window.customCards = window.customCards || [];
@@ -3381,7 +3448,7 @@ const _setLang = (h) => {
 })();
 
 console.info(
-  "%c 🔋 storey-battery-card-gl v17.6.3-gl %c Neo Tokyo WebGL ",
+  "%c 🔋 storey-battery-card-gl v17.6.4-gl %c Neo Tokyo WebGL ",
   "background:#FFD700;color:#000;padding:2px 4px;border-radius:3px 0 0 3px;font-weight:bold;",
   "background:#040811;color:#FF6A00;padding:2px 4px;border-radius:0 3px 3px 0;"
 );

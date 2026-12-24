@@ -97,7 +97,7 @@ header:
 | `mascot` | `random` / `heva` / `hulk` | `random` | Which cat: Heva or Hulk, the author's own cats. `random` picks one per card |
 | `panel_anim` | string | `fade` | Dot-matrix transition: `off`, `fade`, `flip` |
 | `panel_ms` / `panel_stagger` | number | `500` / `30` | Transition length and per-column delay (ms) |
-| `header` | object | — | `title`, `icon`, `color`, `font`, `title_size`, `icon_size`, `glow`, `glow_color`, `glow_size`, `gradient`, `gradient_from`, `gradient_to`, `letter_spacing`, `font_weight` |
+| `header` | object | — | `title`, `icon`, `color`, `font`, `title_size`, `icon_size`, `glow`, `glow_color`, `glow_size`, `icon_glow_size`, `icon_glow_color`, `gradient`, `gradient_from`, `gradient_to`, `letter_spacing`, `font_weight` |
 
 The arc itself has about twenty `elec_*` settings (crackle speed, spark rate and amplitude, field range, filament, halo, breathing, flow speed and density, flow indexed on the watts…). They are easiest to tune from the visual editor, where each one is a slider with its range.
 
